@@ -75,6 +75,7 @@
         pkgs.tinty
         pkgs.lazysql
         inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
+        inputs.ytm-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
     })
 

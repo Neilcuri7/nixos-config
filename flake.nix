@@ -28,6 +28,11 @@
       url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    ytm-rs = {
+      url = "github:ImRayy/ytm-rs-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, home-manager, sops-nix, spicetify-nix, stylix, ... }@inputs:
