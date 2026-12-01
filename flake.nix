@@ -30,7 +30,7 @@
     };
 
     ytm-rs = {
-      url = "github:ImRayy/ytm-rs-flake";
+      url = "github:grapedjuice/ytm-rs/v0.4.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
