@@ -14,6 +14,17 @@ window#waybar {
     color: @foreground;
 }
 
+tooltip {
+    background-color: alpha(@surface, 0.90);
+    border: 1px solid @outline;
+    border-radius: 16px;
+}
+
+tooltip label {
+    color: @foreground;
+    padding: 6px 10px;
+}
+
 .modules-left,
 .modules-center,
 .modules-right {
@@ -54,7 +65,7 @@ window#waybar {
     background-color: alpha(@error, 0.25);
 }
 
-#mpris,
+#custom-mpris,
 #clock,
 #pulseaudio,
 #pulseaudio.icon,
@@ -68,8 +79,9 @@ window#waybar {
 #custom-volume-icon {
     padding: 2px 8px;
     margin: 0 2px;
-    border-radius: 0;
+    border-radius: 8px;
     color: @foreground;
+    transition: background-color 0.2s ease-in-out;
 }
 
 #clock {
@@ -82,8 +94,27 @@ window#waybar {
     background-color: alpha(@primary, 0.15);
 }
 
-#mpris {
+#custom-mpris {
     color: @secondary;
+}
+
+#custom-mpris.playing {
+    color: @primary;
+    background-color: alpha(@primary, 0.15);
+}
+
+#custom-mpris.paused {
+    color: alpha(@on_surface, 0.65);
+    background-color: transparent;
+}
+
+#custom-mpris:hover,
+#pulseaudio:hover,
+#pulseaudio.microphone:hover,
+#network:hover,
+#custom-stats-icon:hover,
+#custom-volume-icon:hover {
+    background-color: alpha(@primary, 0.15);
 }
 
 #custom-stats-icon,
@@ -130,7 +161,7 @@ window#waybar {
 }
 
 #battery.warning:not(.charging) {
-    color: #f9e2af;
+    color: @tertiary;
 }
 
 #battery.critical:not(.charging) {

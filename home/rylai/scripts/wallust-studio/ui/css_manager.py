@@ -263,6 +263,29 @@ class CSSManager:
         .mod-battery {{
             color: {c10};
         }}
+        .mod-mpris-playing {{
+            color: {c12};
+            background-color: {_hex_to_rgba_css(c12, 0.15)};
+            border-radius: 8px;
+            padding: 1px 6px;
+        }}
+        .mod-mpris-paused {{
+            color: {_hex_to_rgba_css(fg, 0.65)};
+            font-style: italic;
+            padding: 1px 4px;
+        }}
+        .waybar-popup-card {{
+            background-color: {_hex_to_rgba_css(c0, 0.90)};
+            border: 1px solid {_hex_to_rgba_css(c12, 0.35)};
+            border-radius: 16px;
+            padding: 6px 10px;
+        }}
+        .waybar-cal-text,
+        .waybar-mpris-text {{
+            font-family: 'JetBrainsMono Nerd Font', monospace;
+            font-size: 10px;
+            color: {fg};
+        }}
 
         /* 2. Mini-Terminal (Kitty) */
         .term-window-card {{

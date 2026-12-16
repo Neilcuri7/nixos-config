@@ -6,6 +6,7 @@ fallback_generator = "interpolate"
 
 [templates]
 waybar = { template = "waybar-colors.css", target = "~/.config/waybar/colors.css" }
+waybar_clock = { template = "waybar-clock.jsonc", target = "~/.config/waybar/clock-colors.jsonc" }
 kitty = { template = "kitty-colors.conf", target = "~/.config/kitty/current-theme.conf" }
 hyprland = { template = "hyprland-colors.conf", target = "~/.config/hypr/colors.lua" }
 swaync = { template = "swaync-colors.css", target = "~/.config/swaync/colors.css" }

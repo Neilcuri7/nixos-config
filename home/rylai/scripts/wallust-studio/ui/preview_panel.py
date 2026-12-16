@@ -21,7 +21,10 @@ class PreviewPanel(Gtk.Box):
         # 2. Mini-Terminal (Kitty + Hyprland Border)
         self.setup_mini_terminal()
 
-        # 3. Mini-Thunar / GTK4
+        # 3. Mini-Widgets Waybar (Calendario + Música MPRIS)
+        self.setup_mini_waybar_popups()
+
+        # 4. Mini-Thunar / GTK4
         self.setup_mini_thunar()
 
     # ================= 1. MINI-WAYBAR =================
@@ -70,9 +73,14 @@ class PreviewPanel(Gtk.Box):
         sp2.set_hexpand(True)
         waybar_bar.append(sp2)
 
-        # Derecha: Audio, Red, Batería
+        # Derecha: Música, Audio, Red, Batería
         right_island = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         right_island.add_css_class("waybar-island")
+
+        mpris_lbl = Gtk.Label(label="󰗃 Girl!")
+        mpris_lbl.add_css_class("waybar-mod")
+        mpris_lbl.add_css_class("mod-mpris-playing")
+        right_island.append(mpris_lbl)
 
         vol_lbl = Gtk.Label(label="󰕾 80%")
         vol_lbl.add_css_class("waybar-mod")
@@ -178,7 +186,47 @@ class PreviewPanel(Gtk.Box):
         term_frame.set_child(vbox)
         self.append(term_frame)
 
-    # ================= 3. MINI-THUNAR (GTK4) =================
+    # ================= 3. MINI-WIDGETS WAYBAR (CALENDARIO + MÚSICA) =================
+    def setup_mini_waybar_popups(self):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        row.set_hexpand(True)
+
+        # Calendario (simula el tooltip de clock con colores de waybar-clock.jsonc)
+        cal_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        cal_card.add_css_class("waybar-popup-card")
+        cal_card.set_hexpand(True)
+
+        self.cal_lbl = Gtk.Label(xalign=0, yalign=0.5)
+        self.cal_lbl.set_use_markup(True)
+        self.cal_lbl.add_css_class("waybar-cal-text")
+        cal_card.append(self.cal_lbl)
+        row.append(cal_card)
+
+        # Música MPRIS (simula la píldora activa + tooltip de reproducción)
+        mpris_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        mpris_card.add_css_class("waybar-popup-card")
+        mpris_card.set_hexpand(True)
+
+        pills_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        playing_pill = Gtk.Label(label="󰗃 Girl! - L'Imp…")
+        playing_pill.add_css_class("waybar-mod")
+        playing_pill.add_css_class("mod-mpris-playing")
+        paused_pill = Gtk.Label(label="⏸ Pausa")
+        paused_pill.add_css_class("waybar-mod")
+        paused_pill.add_css_class("mod-mpris-paused")
+        pills_row.append(playing_pill)
+        pills_row.append(paused_pill)
+        mpris_card.append(pills_row)
+
+        self.mpris_lbl = Gtk.Label(xalign=0, yalign=0.5)
+        self.mpris_lbl.set_use_markup(True)
+        self.mpris_lbl.add_css_class("waybar-mpris-text")
+        mpris_card.append(self.mpris_lbl)
+        row.append(mpris_card)
+
+        self.append(row)
+
+    # ================= 4. MINI-THUNAR (GTK4) =================
     def setup_mini_thunar(self):
         thunar_frame = Gtk.Frame()
         thunar_frame.add_css_class("thunar-shell-card")
@@ -236,11 +284,15 @@ class PreviewPanel(Gtk.Box):
 
     def update_palette(self, palette):
         p = palette.to_dict()
+        bg = p.get("background", "#0f1016")
         c1 = p.get("color1", "#f7768e")
         c2 = p.get("color2", "#9ece6a")
         c3 = p.get("color3", "#e0af68")
         c4 = p.get("color4", "#7aa2f7")
         c5 = p.get("color5", "#bb9af7")
+        c10 = p.get("color10", "#73daca")
+        c11 = p.get("color11", "#e0af68")
+        c12 = p.get("color12", "#7aa2f7")
         fg = p.get("foreground", "#cdd6f4")
 
         self.border_badge.set_text(f"hypr: {c4}")
@@ -254,3 +306,24 @@ class PreviewPanel(Gtk.Box):
             f"<span foreground='{c2}'>\"ok\"</span> }}"
         )
         self.code_lbl.set_markup(markup)
+
+        # Calendario con exactamente los mismos slots que waybar-clock.jsonc
+        cal_markup = (
+            f"<span foreground='{c12}'><b>Diciembre 2026</b></span>\n"
+            f"<span foreground='{c11}'><b>Lu Ma Mi Ju Vi Sa Do</b></span>\n"
+            f"<span foreground='{fg}'>14 15 </span>"
+            f"<span foreground='{bg}' background='{c12}'><b><u>16</u></b></span>"
+            f"<span foreground='{fg}'> 17 18 19 20</span>  "
+            f"<span foreground='{c10}'><b>W51</b></span>\n"
+            f"<span foreground='{fg}'>21 22 23 24 25 26 27</span>  "
+            f"<span foreground='{c10}'><b>W52</b></span>"
+        )
+        self.cal_lbl.set_markup(cal_markup)
+
+        # Tooltip de música MPRIS
+        mpris_markup = (
+            f"<span foreground='{c12}'>󰗃</span>  <span foreground='{fg}'><b>Girl!</b></span>\n"
+            f"<span foreground='{fg}' alpha='80%'><small>L'Impératrice  ·  Pulsar</small></span>\n"
+            f"<span foreground='{fg}' alpha='70%'><small>━━━━━●──────  2:06 / 3:55</small></span>"
+        )
+        self.mpris_lbl.set_markup(mpris_markup)

@@ -1,0 +1,13 @@
+{
+    "clock": {
+        "calendar": {
+            "format": {
+                "months": "<span color='{{color12}}'><b>{}</b></span>",
+                "days": "<span color='{{foreground}}'><b>{}</b></span>",
+                "weeks": "<span color='{{color10}}'><b>W{}</b></span>",
+                "weekdays": "<span color='{{color11}}'><b>{}</b></span>",
+                "today": "<span color='{{background}}' background='{{color12}}'><b><u>{}</u></b></span>"
+            }
+        }
+    }
+}
