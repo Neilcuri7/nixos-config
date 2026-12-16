@@ -51,6 +51,8 @@ in
       (mkBind "${modifier} + SHIFT + O" "hl.dsp.exec_cmd(\"hyprpicker -a -f hex\")")
       (mkBind "${modifier} + SHIFT + G" "hl.dsp.exec_cmd(${lib.strings.escapeNixString "${config.home.homeDirectory}/scripts/gamemode.sh"})")
       (mkBind "${modifier} + SHIFT + I" "hl.dsp.layout(\"togglesplit\")")
+      (mkBind "${modifier} + period" "hl.dsp.layout(\"colresize +conf\")")
+      (mkBind "${modifier} + comma" "hl.dsp.layout(\"colresize -conf\")")
 
       (mkBind "${modifier} + left" "hl.dsp.focus({ direction = \"left\" })")
       (mkBind "${modifier} + right" "hl.dsp.focus({ direction = \"right\" })")

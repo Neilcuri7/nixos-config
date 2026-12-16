@@ -20,7 +20,7 @@ in
         gaps_in = 3;
         gaps_out = 6;
         border_size = 2;
-        layout = "dwindle";
+        layout = "scrolling";
         col = {
           active_border = lib.mkForce {
             colors = [
@@ -53,6 +53,16 @@ in
       dwindle = {
         preserve_split = true;
       };
+
+      scrolling = {
+        fullscreen_on_one_column = true;
+        column_width = 0.7;
+        explicit_column_widths = "0.5, 0.7, 1.0";
+        focus_fit_method = 1;
+        follow_focus = 1;
+        direction = "right";
+        wrap_focus = false;
+      };
     };
 
     curve = [
@@ -81,6 +91,11 @@ in
     ];
 
     window_rule = [
+      {
+        name = "suppress-maximize-events";
+        match.class = ".*";
+        suppress_event = "maximize";
+      }
       {
         name = "thunar-opacity";
         match.class = "^(?i)(thunar)$";
