@@ -56,7 +56,7 @@ in
 
       scrolling = {
         fullscreen_on_one_column = true;
-        column_width = 0.7;
+        column_width = 0.5;
         explicit_column_widths = "0.5, 0.7, 1.0";
         focus_fit_method = 1;
         follow_focus = 1;

@@ -89,6 +89,11 @@ in
       (mkBindOpts "${modifier} + mouse:273" "hl.dsp.window.resize()" { mouse = true; })
       (mkBind "${modifier} + mouse_down" "hl.dsp.focus({ workspace = \"e+1\" })")
       (mkBind "${modifier} + mouse_up" "hl.dsp.focus({ workspace = \"e-1\" })")
+      (mkBind "${modifier} + SHIFT + mouse_down" "hl.dsp.focus({ direction = \"right\" })")
+      (mkBind "${modifier} + SHIFT + mouse_up" "hl.dsp.focus({ direction = \"left\" })")
+      (mkBind "${modifier} + CTRL + mouse_up" "function() local z = hl.get_config(\"cursor.zoom_factor\") or 1.0; hl.config({ cursor = { zoom_factor = math.min(4.0, z * 1.35) } }) end")
+      (mkBind "${modifier} + CTRL + mouse_down" "function() local z = hl.get_config(\"cursor.zoom_factor\") or 1.0; hl.config({ cursor = { zoom_factor = math.max(1.0, z / 1.35) } }) end")
+      (mkBind "${modifier} + CTRL + mouse:274" "function() hl.config({ cursor = { zoom_factor = 1.0 } }) end")
 
       (mkBindOpts "XF86AudioRaiseVolume" "hl.dsp.exec_cmd(\"wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+\")" { repeating = true; })
       (mkBindOpts "XF86AudioLowerVolume" "hl.dsp.exec_cmd(\"wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-\")" { repeating = true; })
