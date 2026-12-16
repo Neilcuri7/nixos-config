@@ -112,6 +112,10 @@
       sharedGemini = "/var/lib/gemini-shared";
     in
     {
+      imports = [
+        ../../home/rylai/programs/media-agent.nix
+      ];
+
       home.file = {
         ".gemini/skills".source = config.lib.file.mkOutOfStoreSymlink "${sharedGemini}/skills";
         ".gemini/config/skills".source = config.lib.file.mkOutOfStoreSymlink "${sharedGemini}/skills";
