@@ -30,7 +30,7 @@
     };
 
     ytm-rs = {
-      url = "github:grapedjuice/ytm-rs/v0.4.0";
+      url = "github:grapedjuice/ytm-rs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

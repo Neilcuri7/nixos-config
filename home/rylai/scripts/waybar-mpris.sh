@@ -1,14 +1,57 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-status=$(playerctl status 2>/dev/null || true)
+pick_player() {
+    local playing="" paused="" p st
+    while IFS= read -r p; do
+        [[ -z "$p" ]] && continue
+        st=$(playerctl -p "$p" status 2>/dev/null || true)
+        if [[ "$st" == "Playing" && -z "$playing" ]]; then
+            playing="$p"
+            break
+        elif [[ "$st" == "Paused" && -z "$paused" ]]; then
+            paused="$p"
+        fi
+    done < <(playerctl -l 2>/dev/null || true)
+
+    if [[ -n "$playing" ]]; then
+        printf '%s' "$playing"
+    elif [[ -n "$paused" ]]; then
+        printf '%s' "$paused"
+    fi
+}
+
+target_player=$(pick_player)
+
+# Acciones de control desde Waybar dirigidas al reproductor activo
+case "${1:-}" in
+    --play-pause)
+        [[ -n "$target_player" ]] && playerctl -p "$target_player" play-pause 2>/dev/null || true
+        exit 0
+        ;;
+    --next)
+        [[ -n "$target_player" ]] && playerctl -p "$target_player" next 2>/dev/null || true
+        exit 0
+        ;;
+    --previous)
+        [[ -n "$target_player" ]] && playerctl -p "$target_player" previous 2>/dev/null || true
+        exit 0
+        ;;
+esac
+
+if [[ -z "$target_player" ]]; then
+    printf '{"text":"","tooltip":"","class":"stopped"}\n'
+    exit 0
+fi
+
+status=$(playerctl -p "$target_player" status 2>/dev/null || true)
 if [[ "$status" != "Playing" && "$status" != "Paused" ]]; then
     printf '{"text":"","tooltip":"","class":"stopped"}\n'
     exit 0
 fi
 
 sep=$'\x1f'
-meta=$(playerctl metadata --format "{{playerName}}${sep}{{title}}${sep}{{artist}}${sep}{{album}}${sep}{{position}}${sep}{{mpris:length}}" 2>/dev/null || true)
+meta=$(playerctl -p "$target_player" metadata --format "{{playerName}}${sep}{{title}}${sep}{{artist}}${sep}{{album}}${sep}{{position}}${sep}{{mpris:length}}" 2>/dev/null || true)
 if [[ -z "$meta" ]]; then
     printf '{"text":"","tooltip":"","class":"stopped"}\n'
     exit 0

@@ -46,6 +46,10 @@
     "d /var/lib/gemini-shared 2775 root shared-dev -"
     "a+ /var/lib/gemini-shared - - - - d:g:shared-dev:rwx,g:shared-dev:rwx,d:m::rwx"
 
+    # Directorio compartido de proyectos para rylai y ruri
+    "d /srv/shared-dev 2775 rylai shared-dev -"
+    "a+ /srv/shared-dev - - - - d:g:shared-dev:rwx,g:shared-dev:rwx,d:m::rwx"
+
     # Solo travesía en /home/rylai (protege .ssh, .gnupg, .config, .local, .gemini privado)
     "a+ /home/rylai - - - - g:shared-dev:--x"
 

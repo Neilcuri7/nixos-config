@@ -442,16 +442,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1795567620,
-        "narHash": "sha256-8BmC9UcsbM81cYGzw2aBvew8SDxIiw0nN4L7ySTGkv4=",
+        "lastModified": 1798082824,
+        "narHash": "sha256-9E3KVhl6AcZaMMi7LZoFthNIM7LNYfA8YfmCQHFN/s0=",
         "owner": "grapedjuice",
         "repo": "ytm-rs",
-        "rev": "a214aa5fb4d359d2c0f661bd55f70be728dd929c",
+        "rev": "ba82fbd2ccc08613049382d6fd383344801fe2ad",
         "type": "github"
       },
       "original": {
         "owner": "grapedjuice",
-        "ref": "v0.4.0",
         "repo": "ytm-rs",
         "type": "github"
       }
