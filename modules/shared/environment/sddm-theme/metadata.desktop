@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Minimal Left
+Description=Lightweight Wallust-synced left-panel SDDM theme
+Author=rylai
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Type=sddm-theme
+QtVersion=6

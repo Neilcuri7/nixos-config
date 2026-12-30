@@ -1,5 +1,8 @@
 { config, lib, pkgs, inputs, ... }:
 
+let
+  sddmTheme = pkgs.callPackage ./sddm-theme { };
+in
 {
   options.myPlatform.environment.hyprland = {
     enable = lib.mkEnableOption "Hyprland Wayland Compositor";
@@ -52,7 +55,7 @@
       shared-mime-info
       desktop-file-utils
       xfce4-exo
-      sddm-astronaut
+      sddmTheme
     ];
 
     programs.dconf.enable = true;
@@ -68,15 +71,13 @@
       enable = true;
       package = pkgs.kdePackages.sddm;
       wayland.enable = true;
-      theme = "sddm-astronaut-theme";
-      extraPackages = with pkgs; [
-        sddm-astronaut
-        kdePackages.qtsvg
-        kdePackages.qtmultimedia
-        kdePackages.qtvirtualkeyboard
-        kdePackages.qt5compat
-      ];
+      theme = "minimal-left";
+      extraPackages = [ sddmTheme ];
     };
+
+    systemd.tmpfiles.rules = [
+      "d /var/lib/sddm-sync 0755 rylai users -"
+    ];
     services.displayManager.autoLogin = lib.mkIf (config.myPlatform.environment.hyprland.autoLoginUser != null) {
       enable = true;
       user = config.myPlatform.environment.hyprland.autoLoginUser;

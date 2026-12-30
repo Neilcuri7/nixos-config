@@ -97,3 +97,22 @@ systemctl --user restart waybar 2>/dev/null || pkill -SIGUSR2 -f waybar 2>/dev/n
 if command -v swaync-client &>/dev/null; then
     swaync-client --reload-css &>/dev/null || true
 fi
+
+# 7. Sincronizar wallpaper y colores para SDDM
+if [ -d "/var/lib/sddm-sync" ] && [ -w "/var/lib/sddm-sync" ]; then
+    wall_state="$HOME/.local/state/wallpaper/current_path.txt"
+    if [ -f "$wall_state" ]; then
+        curr_wall=$(tr -d '\r\n' < "$wall_state" || true)
+        if [ -n "$curr_wall" ] && [ -f "$curr_wall" ]; then
+            cp -f "$curr_wall" "/var/lib/sddm-sync/wallpaper.tmp" 2>/dev/null && \
+            chmod 0644 "/var/lib/sddm-sync/wallpaper.tmp" 2>/dev/null && \
+            mv -f "/var/lib/sddm-sync/wallpaper.tmp" "/var/lib/sddm-sync/wallpaper" 2>/dev/null || true
+        fi
+    fi
+    sddm_colors="$HOME/.local/state/wallust/sddm-colors.json"
+    if [ -f "$sddm_colors" ]; then
+        cp -f "$sddm_colors" "/var/lib/sddm-sync/colors.json.tmp" 2>/dev/null && \
+        chmod 0644 "/var/lib/sddm-sync/colors.json.tmp" 2>/dev/null && \
+        mv -f "/var/lib/sddm-sync/colors.json.tmp" "/var/lib/sddm-sync/colors.json" 2>/dev/null || true
+    fi
+fi

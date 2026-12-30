@@ -1,0 +1,8 @@
+{
+  "background": "{{background}}",
+  "foreground": "{{foreground}}",
+  "color1": "{{color1}}",
+  "color4": "{{color4}}",
+  "color8": "{{color8}}",
+  "color12": "{{color12}}"
+}
