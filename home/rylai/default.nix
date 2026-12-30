@@ -39,6 +39,7 @@ let
 in
 {
   imports = [
+    ./flatpak.nix
     ./hyprland
     ./waybar
     ./programs
