@@ -35,6 +35,7 @@
     "d /mnt/storage/bottles-sandbox 0750 rylai users -"
     "d /mnt/storage/hina 0700 hina hina -"
     "d /mnt/storage/hina-inbox 0750 rylai hina -"
+    "d /mnt/storage/vms 0750 rylai users -"
 
     # Directorio compartido de configuración de Gemini (solo lectura para ruri / shared-dev)
     "d /var/lib/gemini-shared 2755 root shared-dev -"
@@ -64,6 +65,7 @@
       sops.enable = true;
       input-remapper.enable = true;
       rustdesk.enable = true;
+      triageVm.enable = true;
       wayvnc = {
         enable = true;
         bindAddress = "100.123.215.68";

@@ -24,7 +24,7 @@ This project uses **NixOS Flakes** combined with **Home Manager** in a modular s
 │   ├── environment/           # Hyprland, display manager (SDDM), and graphical session
 │   ├── hardware/              # Pipewire, bluetooth, and power management (tlp / ppd)
 │   ├── security/              # Kernel sysctl and DNS-over-TLS hardening (hardening.nix)
-│   └── services/              # sops-nix, input-remapper, rustdesk, wayvnc
+│   └── services/              # sops-nix, input-remapper, rustdesk, triage-vm, wayvnc
 ├── home/
 │   ├── shared/gemini.nix      # Shared mutable symlinks to /var/lib/gemini-shared
 │   ├── hina/                  # Isolated zero-privilege gaming/untrusted user (Home Manager)

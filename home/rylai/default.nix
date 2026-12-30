@@ -36,6 +36,69 @@ let
     export DOCLING_FHS_BIN="${doclingFhsEnv}/bin/docling-fhs-env"
     exec "${config.home.homeDirectory}/scripts/converter" "$@"
   '';
+
+  triageFile = pkgs.writeShellApplication {
+    name = "triage-file";
+    runtimeInputs = with pkgs; [
+      coreutils
+      file
+      exiftool
+      p7zip
+      unrar
+      gnugrep
+      gawk
+    ];
+    text = ''
+      if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+        echo "Uso: triage-file <archivo>" >&2
+        exit 1
+      fi
+
+      target="$1"
+      lower="''${target,,}"
+      hash="$(sha256sum "$target" | awk '{print $1}')"
+
+      echo "=== TRIAGE ESTÁTICO (solo lectura, sin red, sin ejecutar) ==="
+      echo "Archivo : $target"
+      echo "Tamaño  : $(du -h "$target" | awk '{print $1}')"
+      echo "Tipo    : $(file -b "$target")"
+      echo "SHA-256 : $hash"
+      echo "VT Link : https://www.virustotal.com/gui/file/$hash"
+      echo ""
+      echo "--- Metadatos (exiftool) ---"
+      exiftool "$target" 2>/dev/null | head -n 35 || true
+
+      case "$lower" in
+        *.zip|*.7z|*.rar|*.tar|*.tar.gz|*.tgz|*.tar.xz|*.tar.bz2|*.iso|*.cab)
+          echo ""
+          echo "--- Contenido del archivo (sin descomprimir) ---"
+          if [[ "$lower" == *.rar ]]; then
+            listing="$(unrar l "$target" 2>&1 || true)"
+          else
+            listing="$(7z l "$target" 2>&1 || true)"
+          fi
+          printf '%s\n' "$listing" | head -n 80
+
+          echo ""
+          echo "--- Alertas rápidas ---"
+          if printf '%s\n' "$listing" | grep -qiE '(^|[/\\])\.\.([/\\]|$)'; then
+            echo "[ALERTA] Posible path traversal ('..') detectado."
+          fi
+          if printf '%s\n' "$listing" | grep -qiE 'encrypted|password'; then
+            echo "[ALERTA] Archivo con cifrado/contraseña (común en infostealers para evadir escáneres)."
+          fi
+          if printf '%s\n' "$listing" | grep -qiE '\.(exe|dll|scr|bat|cmd|ps1|vbs|js|hta|lnk|msi|sh|desktop)[[:space:]]*$'; then
+            echo "[AVISO] Contiene ejecutables o scripts."
+          fi
+          ;;
+      esac
+
+      echo ""
+      echo "Recordatorio: un reporte estático limpio NO garantiza que sea seguro."
+      echo "Detona instaladores dudosos en la VM offline (virt-manager qemu:///session, sin red)"
+      echo "o ejecuta juegos verificados en Bottles sin red bajo el usuario aislado hina."
+    '';
+  };
 in
 {
   imports = [
@@ -50,6 +113,7 @@ in
     pkgs.pandoc
     doclingFhsEnv
     converterWrapper
+    triageFile
     (pkgs.python3.withPackages (ps: with ps; [
       numpy
       scipy
@@ -81,6 +145,10 @@ in
     "org/gnome/desktop/default-applications/terminal" = {
       exec = "kitty";
       exec-arg = "-e";
+    };
+    "org/virt-manager/virt-manager/connections" = {
+      autoconnect = [ "qemu:///session" ];
+      uris = [ "qemu:///session" ];
     };
   };
 

@@ -9,6 +9,7 @@
     ./services/sops.nix
     ./services/input-remapper.nix
     ./services/rustdesk.nix
+    ./services/triage-vm.nix
     ./services/wayvnc.nix
   ];
 }
