@@ -24,18 +24,26 @@ Rectangle {
     }
 
     // Derived style tokens (matching AGENTS.md)
-    property color surfaceCol: withAlpha(palBackground, 0.90)
+    property color surfaceCol: withAlpha(palBackground, 0.88)
     property color inputBgCol: withAlpha(palColor4, 0.12)
+    property color selectedBgCol: withAlpha(palColor4, 0.22)
     property color borderCol: withAlpha(palColor4, 0.35)
     property color accentCol: palColor12
     property color textCol: palForeground
-    property color mutedCol: palColor8
     property color errorCol: palColor1
 
     property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property string errorMessage: ""
+    property string hoveredAction: ""
     property date now: new Date()
+
+    function formatSpanishDate(d) {
+        var days = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
+        var months = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
+                      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+        return days[d.getDay()] + ", " + d.getDate() + " de " + months[d.getMonth()]
+    }
 
     function currentUserName() {
         var idx = userModel.index(userIndex, 0)
@@ -44,13 +52,14 @@ Rectangle {
 
     function currentSessionName() {
         var idx = sessionModel.index(sessionIndex, 0)
-        return sessionModel.data(idx, Qt.UserRole + 4) || sessionModel.data(idx, Qt.DisplayRole) || "Session"
+        return sessionModel.data(idx, Qt.UserRole + 4) || sessionModel.data(idx, Qt.DisplayRole) || "Sesión"
     }
 
-    function cycleUser(delta) {
-        if (userModel.rowCount() <= 0) return
-        userIndex = (userIndex + delta + userModel.rowCount()) % userModel.rowCount()
+    function selectUser(index) {
+        if (index < 0 || index >= userModel.rowCount()) return
+        userIndex = index
         errorMessage = ""
+        passwordInput.forceActiveFocus()
     }
 
     function cycleSession() {
@@ -98,7 +107,7 @@ Rectangle {
     Connections {
         target: sddm
         function onLoginFailed() {
-            root.errorMessage = "Contraseña incorrecta"
+            root.errorMessage = "Contraseña incorrecta. Inténtalo de nuevo."
             passwordInput.text = ""
             passwordInput.forceActiveFocus()
         }
@@ -124,58 +133,73 @@ Rectangle {
         }
     }
 
-    // Subtle left-to-right scrim for readability while preserving the wallpaper on the right
+    // Smooth left-to-right scrim: strong readability for open typography on the left,
+    // clear unobstructed wallpaper on the right.
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: "#aa000000" }
-            GradientStop { position: 0.55; color: "#44000000" }
-            GradientStop { position: 1.0; color: "#18000000" }
+            GradientStop { position: 0.0; color: "#c8000000" }
+            GradientStop { position: 0.34; color: "#78000000" }
+            GradientStop { position: 0.65; color: "#18000000" }
+            GradientStop { position: 1.0; color: "#00000000" }
         }
     }
 
-    // Left-side panel column
+    // Left-side editorial column
     ColumnLayout {
         anchors.left: parent.left
-        anchors.leftMargin: 48
+        anchors.leftMargin: 64
         anchors.verticalCenter: parent.verticalCenter
-        width: 360
-        spacing: 14
+        width: 340
+        spacing: 28
 
-        // 1. Clock & Date Card
-        Rectangle {
+        // 1. Open Editorial Clock & Date (no card box)
+        ColumnLayout {
             Layout.fillWidth: true
-            implicitHeight: clockCol.implicitHeight + 44
-            radius: 16
-            color: root.surfaceCol
-            border.width: 1
-            border.color: root.borderCol
+            spacing: 4
 
-            ColumnLayout {
-                id: clockCol
-                anchors.fill: parent
-                anchors.margins: 22
-                spacing: 4
+            Row {
+                spacing: 0
 
                 Text {
-                    text: Qt.formatTime(root.now, "HH:mm")
+                    text: Qt.formatTime(root.now, "HH")
                     color: root.textCol
                     font.family: root.themeFont
-                    font.pixelSize: 52
+                    font.pixelSize: 76
                     font.weight: Font.Bold
+                    font.letterSpacing: -2
                 }
 
                 Text {
-                    text: Qt.formatDate(root.now, "dddd, d MMMM")
-                    color: root.mutedCol
+                    text: ":"
+                    color: root.accentCol
                     font.family: root.themeFont
-                    font.pixelSize: 14
+                    font.pixelSize: 76
+                    font.weight: Font.Light
+                    font.letterSpacing: -2
                 }
+
+                Text {
+                    text: Qt.formatTime(root.now, "mm")
+                    color: root.withAlpha(root.palForeground, 0.90)
+                    font.family: root.themeFont
+                    font.pixelSize: 76
+                    font.weight: Font.Light
+                    font.letterSpacing: -2
+                }
+            }
+
+            Text {
+                text: root.formatSpanishDate(root.now)
+                color: root.withAlpha(root.palForeground, 0.78)
+                font.family: root.themeFont
+                font.pixelSize: 14
+                font.letterSpacing: 0.6
             }
         }
 
-        // 2. Login Card
+        // 2. Single Refined Login Surface
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: loginCol.implicitHeight + 44
@@ -188,115 +212,135 @@ Rectangle {
                 id: loginCol
                 anchors.fill: parent
                 anchors.margins: 22
-                spacing: 12
+                spacing: 16
 
-                // User switcher
+                // Segmented User Selector Pills
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 6
 
-                    Button {
-                        text: "<"
-                        implicitWidth: 32
-                        implicitHeight: 32
-                        onClicked: root.cycleUser(-1)
-                        background: Rectangle {
+                    Repeater {
+                        model: userModel
+
+                        delegate: Rectangle {
+                            id: userPill
+                            readonly property bool isActive: index === root.userIndex
+                            readonly property string userName: model.name || ""
+
+                            Layout.fillWidth: true
+                            implicitHeight: 34
                             radius: 8
-                            color: parent.hovered ? root.withAlpha(root.palColor4, 0.20) : root.inputBgCol
-                            border.width: 1
-                            border.color: root.borderCol
+                            color: isActive
+                                ? root.selectedBgCol
+                                : (pillMouse.containsMouse ? root.inputBgCol : "transparent")
+                            border.width: isActive ? 1 : 0
+                            border.color: root.accentCol
+
+                            Behavior on color {
+                                ColorAnimation { duration: 150 }
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                width: parent.width - 12
+                                text: userPill.userName
+                                color: userPill.isActive
+                                    ? root.accentCol
+                                    : (pillMouse.containsMouse
+                                        ? root.withAlpha(root.palForeground, 0.90)
+                                        : root.withAlpha(root.palForeground, 0.68))
+                                font.family: root.themeFont
+                                font.pixelSize: 13
+                                font.weight: userPill.isActive ? Font.Bold : Font.Normal
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                            }
+
+                            MouseArea {
+                                id: pillMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.selectUser(index)
+                            }
                         }
-                        contentItem: Text {
-                            text: parent.text
+                    }
+                }
+
+                // Password Input with Integrated Submit Button
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 46
+                    radius: 10
+                    color: root.inputBgCol
+                    border.width: 1
+                    border.color: passwordInput.activeFocus ? root.accentCol : root.borderCol
+
+                    Behavior on border.color {
+                        ColorAnimation { duration: 180 }
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 6
+                        spacing: 6
+
+                        TextField {
+                            id: passwordInput
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            echoMode: TextInput.Password
+                            placeholderText: "Contraseña"
+                            placeholderTextColor: root.withAlpha(root.palForeground, 0.45)
                             color: root.textCol
+                            selectionColor: root.selectedBgCol
+                            selectedTextColor: root.textCol
                             font.family: root.themeFont
                             font.pixelSize: 14
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                            leftPadding: 0
+                            rightPadding: 4
+                            verticalAlignment: TextInput.AlignVCenter
+                            focus: true
+                            background: null
+
+                            Keys.onReturnPressed: root.doLogin()
+                            Keys.onEnterPressed: root.doLogin()
                         }
-                    }
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: root.currentUserName()
-                        color: root.accentCol
-                        font.family: root.themeFont
-                        font.pixelSize: 18
-                        font.weight: Font.Bold
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                    }
-
-                    Button {
-                        text: ">"
-                        implicitWidth: 32
-                        implicitHeight: 32
-                        onClicked: root.cycleUser(1)
-                        background: Rectangle {
+                        Rectangle {
+                            id: submitBtn
+                            implicitWidth: 34
+                            implicitHeight: 34
                             radius: 8
-                            color: parent.hovered ? root.withAlpha(root.palColor4, 0.20) : root.inputBgCol
-                            border.width: 1
-                            border.color: root.borderCol
+                            color: root.accentCol
+                            opacity: submitMouse.containsMouse ? 0.85 : 1.0
+
+                            Behavior on opacity {
+                                NumberAnimation { duration: 120 }
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "→"
+                                color: root.palBackground
+                                font.family: root.themeFont
+                                font.pixelSize: 17
+                                font.weight: Font.Bold
+                            }
+
+                            MouseArea {
+                                id: submitMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.doLogin()
+                            }
                         }
-                        contentItem: Text {
-                            text: parent.text
-                            color: root.textCol
-                            font.family: root.themeFont
-                            font.pixelSize: 14
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
                     }
                 }
 
-                // Password field
-                TextField {
-                    id: passwordInput
-                    Layout.fillWidth: true
-                    implicitHeight: 40
-                    echoMode: TextInput.Password
-                    placeholderText: "Contraseña"
-                    placeholderTextColor: root.mutedCol
-                    color: root.textCol
-                    font.family: root.themeFont
-                    font.pixelSize: 14
-                    leftPadding: 12
-                    rightPadding: 12
-                    focus: true
-
-                    background: Rectangle {
-                        radius: 8
-                        color: root.inputBgCol
-                        border.width: 1
-                        border.color: passwordInput.activeFocus ? root.accentCol : root.borderCol
-                    }
-
-                    Keys.onReturnPressed: root.doLogin()
-                    Keys.onEnterPressed: root.doLogin()
-                }
-
-                // Login button
-                Button {
-                    Layout.fillWidth: true
-                    implicitHeight: 38
-                    text: "Entrar"
-                    onClicked: root.doLogin()
-
-                    background: Rectangle {
-                        radius: 8
-                        color: parent.hovered ? root.withAlpha(root.palColor12, 0.85) : root.accentCol
-                    }
-                    contentItem: Text {
-                        text: parent.text
-                        color: root.palBackground
-                        font.family: root.themeFont
-                        font.pixelSize: 14
-                        font.weight: Font.Bold
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                }
-
+                // Error feedback
                 Text {
                     Layout.fillWidth: true
                     visible: root.errorMessage.length > 0
@@ -304,109 +348,183 @@ Rectangle {
                     color: root.errorCol
                     font.family: root.themeFont
                     font.pixelSize: 12
-                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
                 }
             }
         }
+    }
 
-        // 3. Session & Power Bar
-        Rectangle {
+    // Minimal Ghost Footer (no card box, no nested borders)
+    ColumnLayout {
+        anchors.left: parent.left
+        anchors.leftMargin: 64
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 36
+        width: 340
+        spacing: 6
+
+        Text {
             Layout.fillWidth: true
-            implicitHeight: barRow.implicitHeight + 20
-            radius: 16
-            color: root.surfaceCol
-            border.width: 1
-            border.color: root.borderCol
+            height: 16
+            text: root.hoveredAction
+            color: root.withAlpha(root.palForeground, 0.65)
+            font.family: root.themeFont
+            font.pixelSize: 11
+            horizontalAlignment: Text.AlignRight
+            opacity: root.hoveredAction.length > 0 ? 1.0 : 0.0
 
-            RowLayout {
-                id: barRow
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 6
+            Behavior on opacity {
+                NumberAnimation { duration: 140 }
+            }
+        }
 
-                Button {
-                    Layout.fillWidth: true
-                    implicitHeight: 32
-                    text: root.currentSessionName()
-                    onClicked: root.cycleSession()
-                    background: Rectangle {
-                        radius: 8
-                        color: parent.hovered ? root.withAlpha(root.palColor4, 0.20) : root.inputBgCol
-                        border.width: 1
-                        border.color: root.borderCol
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 4
+
+            // Ghost session selector
+            Rectangle {
+                implicitWidth: sessionRow.implicitWidth + 20
+                implicitHeight: 36
+                radius: 10
+                color: sessionMouse.containsMouse ? root.withAlpha(root.palColor4, 0.16) : "transparent"
+
+                Behavior on color {
+                    ColorAnimation { duration: 150 }
+                }
+
+                Row {
+                    id: sessionRow
+                    anchors.centerIn: parent
+                    spacing: 8
+
+                    Text {
+                        text: "󰖲"
+                        color: sessionMouse.containsMouse
+                            ? root.accentCol
+                            : root.withAlpha(root.palForeground, 0.65)
+                        font.family: root.themeFont
+                        font.pixelSize: 14
+                        anchors.verticalCenter: parent.verticalCenter
                     }
-                    contentItem: Text {
-                        text: parent.text
-                        color: root.textCol
+
+                    Text {
+                        text: root.currentSessionName()
+                        color: sessionMouse.containsMouse
+                            ? root.textCol
+                            : root.withAlpha(root.palForeground, 0.78)
                         font.family: root.themeFont
                         font.pixelSize: 12
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        elide: Text.ElideRight
+                        anchors.verticalCenter: parent.verticalCenter
                     }
                 }
 
-                Button {
-                    text: "Susp"
-                    implicitWidth: 52
-                    implicitHeight: 32
+                MouseArea {
+                    id: sessionMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.cycleSession()
+                    onEntered: root.hoveredAction = "Cambiar sesión"
+                    onExited: root.hoveredAction = ""
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            // Suspend
+            Rectangle {
+                implicitWidth: 36
+                implicitHeight: 36
+                radius: 10
+                color: suspendMouse.containsMouse ? root.withAlpha(root.palColor4, 0.16) : "transparent"
+
+                Behavior on color {
+                    ColorAnimation { duration: 150 }
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰤄"
+                    color: suspendMouse.containsMouse
+                        ? root.textCol
+                        : root.withAlpha(root.palForeground, 0.68)
+                    font.family: root.themeFont
+                    font.pixelSize: 16
+                }
+
+                MouseArea {
+                    id: suspendMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: sddm.suspend()
-                    background: Rectangle {
-                        radius: 8
-                        color: parent.hovered ? root.withAlpha(root.palColor4, 0.20) : root.inputBgCol
-                        border.width: 1
-                        border.color: root.borderCol
-                    }
-                    contentItem: Text {
-                        text: parent.text
-                        color: root.mutedCol
-                        font.family: root.themeFont
-                        font.pixelSize: 11
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
+                    onEntered: root.hoveredAction = "Suspender"
+                    onExited: root.hoveredAction = ""
+                }
+            }
+
+            // Reboot
+            Rectangle {
+                implicitWidth: 36
+                implicitHeight: 36
+                radius: 10
+                color: rebootMouse.containsMouse ? root.withAlpha(root.palColor4, 0.16) : "transparent"
+
+                Behavior on color {
+                    ColorAnimation { duration: 150 }
                 }
 
-                Button {
-                    text: "Reini"
-                    implicitWidth: 52
-                    implicitHeight: 32
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰜉"
+                    color: rebootMouse.containsMouse
+                        ? root.textCol
+                        : root.withAlpha(root.palForeground, 0.68)
+                    font.family: root.themeFont
+                    font.pixelSize: 16
+                }
+
+                MouseArea {
+                    id: rebootMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: sddm.reboot()
-                    background: Rectangle {
-                        radius: 8
-                        color: parent.hovered ? root.withAlpha(root.palColor4, 0.20) : root.inputBgCol
-                        border.width: 1
-                        border.color: root.borderCol
-                    }
-                    contentItem: Text {
-                        text: parent.text
-                        color: root.mutedCol
-                        font.family: root.themeFont
-                        font.pixelSize: 11
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
+                    onEntered: root.hoveredAction = "Reiniciar"
+                    onExited: root.hoveredAction = ""
+                }
+            }
+
+            // Poweroff
+            Rectangle {
+                implicitWidth: 36
+                implicitHeight: 36
+                radius: 10
+                color: powerMouse.containsMouse ? root.withAlpha(root.palColor1, 0.22) : "transparent"
+
+                Behavior on color {
+                    ColorAnimation { duration: 150 }
                 }
 
-                Button {
-                    text: "Apag"
-                    implicitWidth: 52
-                    implicitHeight: 32
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰐥"
+                    color: powerMouse.containsMouse
+                        ? root.errorCol
+                        : root.withAlpha(root.palForeground, 0.68)
+                    font.family: root.themeFont
+                    font.pixelSize: 16
+                }
+
+                MouseArea {
+                    id: powerMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: sddm.powerOff()
-                    background: Rectangle {
-                        radius: 8
-                        color: parent.hovered ? root.withAlpha(root.palColor1, 0.25) : root.inputBgCol
-                        border.width: 1
-                        border.color: parent.hovered ? root.errorCol : root.borderCol
-                    }
-                    contentItem: Text {
-                        text: parent.text
-                        color: parent.hovered ? root.errorCol : root.mutedCol
-                        font.family: root.themeFont
-                        font.pixelSize: 11
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
+                    onEntered: root.hoveredAction = "Apagar"
+                    onExited: root.hoveredAction = ""
                 }
             }
         }
