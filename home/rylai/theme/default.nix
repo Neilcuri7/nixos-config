@@ -78,15 +78,10 @@ in
     recursive = true;
   };
 
-  # Stylix: Evitar sobreescritura de herramientas tematizadas dinámicamente por Wallust
-  stylix.targets = {
-    hyprland.enable = false;
-    waybar.enable = false;
-    kitty.enable = false;
-    rofi.enable = false;
-    micro.enable = false;
-    gtk.enable = false;
-    gnome.enable = false;
-    yazi.enable = false;
+  # Tema oscuro para aplicaciones Qt (kwrite, obs-studio, protonup-qt)
+  qt = {
+    enable = true;
+    platformTheme.name = "adwaita";
+    style.name = "adwaita-dark";
   };
 }

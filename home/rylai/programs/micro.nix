@@ -1,8 +1,6 @@
 { lib, ... }:
 
 {
-  stylix.targets.micro.enable = false;
-
   programs.micro = {
     enable = true;
     settings = {
@@ -17,9 +15,10 @@
   };
 
   home.activation.createMicroTheme = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    $DRY_RUN_CMD mkdir -p $HOME/.config/micro/colorschemes
-    if [ ! -f $HOME/.config/micro/colorschemes/current-theme.micro ]; then
-      $DRY_RUN_CMD cat << 'EOF' > $HOME/.config/micro/colorschemes/current-theme.micro
+    $DRY_RUN_CMD mkdir -p "$HOME/.config/micro/colorschemes"
+    if [ ! -f "$HOME/.config/micro/colorschemes/current-theme.micro" ]; then
+      if [ -z "''${DRY_RUN:-}" ]; then
+        cat << 'EOF' > "$HOME/.config/micro/colorschemes/current-theme.micro"
 color-link default "#e5e9f0,default"
 color-link comment "#4c566a,default"
 color-link identifier "#bf616a,default"
@@ -43,6 +42,9 @@ color-link color-column "#434c5e,default"
 color-link divider "#4c566a,default"
 color-link indent-char "#4c566a,default"
 EOF
+      else
+        echo "Would create $HOME/.config/micro/colorschemes/current-theme.micro"
+      fi
     fi
   '';
 }

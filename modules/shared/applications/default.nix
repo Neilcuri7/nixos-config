@@ -14,8 +14,6 @@
       services.flatpak.enable = true;
     })
     (lib.mkIf config.myPlatform.applications.desktop.enable {
-      stylix.targets.spicetify.enable = false;
-
       programs.spicetify =
         let
           spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
@@ -71,6 +69,7 @@
         pkgs.p7zip
         pkgs.unrar
         pkgs.curl
+        pkgs.jq
         pkgs.tree
         pkgs.tinty
         pkgs.lazysql
@@ -88,7 +87,8 @@
         direnv
         gcc
         gnumake
-        docker-compose
+        gh
+        podman-compose
         repomix
       ];
     })
@@ -97,7 +97,7 @@
       programs.steam = {
         enable = true;
         remotePlay.openFirewall = true;
-        dedicatedServer.openFirewall = true;
+        dedicatedServer.openFirewall = false;
         extraCompatPackages = with pkgs; [
           proton-ge-bin
         ];

@@ -24,37 +24,26 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    stylix = {
-      url = "github:danth/stylix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     ytm-rs = {
       url = "github:grapedjuice/ytm-rs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, sops-nix, spicetify-nix, stylix, ... }@inputs:
+  outputs = { self, nixpkgs, home-manager, sops-nix, spicetify-nix, ... }@inputs:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
       specialArgs = { inherit inputs; };
 
       mkHost = hostName: nixpkgs.lib.nixosSystem {
-        inherit system specialArgs;
+        inherit specialArgs;
         modules = [
           ./hosts/${hostName}
-          ./modules/shared/core.nix
+          ./modules/shared
           sops-nix.nixosModules.sops
           spicetify-nix.nixosModules.default
-          stylix.nixosModules.stylix
           home-manager.nixosModules.home-manager
           {
-            nixpkgs.pkgs = pkgs;
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "backup";
@@ -65,6 +54,8 @@
       };
     in
     {
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
+
       nixosConfigurations = {
         haimiya = mkHost "haimiya";
         chinatsu = mkHost "chinatsu";

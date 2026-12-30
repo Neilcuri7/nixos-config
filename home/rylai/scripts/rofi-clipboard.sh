@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export CLIPHIST_DB_PATH="${CLIPHIST_DB_PATH:-${XDG_RUNTIME_DIR:-/run/user/$UID}/cliphist.db}"
 ROFI_CONFIG="$HOME/.config/rofi/config.rasi"
 CLEAR_OPTION="[Eliminar Todo el Historial]"
 

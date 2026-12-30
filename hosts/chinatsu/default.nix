@@ -3,13 +3,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/shared/applications
-    ../../modules/shared/environment/hyprland.nix
-    ../../modules/shared/hardware
-    ../../modules/shared/services/sops.nix
-    ../../modules/shared/services/input-remapper.nix
-    ../../modules/shared/services/rustdesk.nix
-    ../../modules/shared/services/wayvnc.nix
   ];
 
   networking.hostName = "chinatsu";
@@ -25,7 +18,7 @@
     hardware = {
       bluetooth.enable = true;
       pipewire.enable = true;
-      power.enable = true;
+      power.profile = "tlp";
     };
     services.sops.enable = true;
   };

@@ -10,9 +10,5 @@
       enable = true;
       enableUdevRules = true;
     };
-
-    environment.systemPackages = [
-      pkgs.input-remapper
-    ];
   };
 }

@@ -49,6 +49,14 @@ in
     pkgs.pandoc
     doclingFhsEnv
     converterWrapper
+    (pkgs.python3.withPackages (ps: with ps; [
+      numpy
+      scipy
+      uharfbuzz
+      opencv4
+      playwright
+    ]))
+    pkgs.chromium
   ];
 
   home.username = "rylai";
@@ -57,9 +65,9 @@ in
   home.sessionVariables = {
     BROWSER = "brave";
     TERMINAL = "kitty";
-    TERM = "xterm-256color";
     EDITOR = "micro";
     VISUAL = "kwrite";
+    CLIPHIST_DB_PATH = "$XDG_RUNTIME_DIR/cliphist.db";
   };
 
   home.sessionPath = [
@@ -121,17 +129,10 @@ in
     name = "Brave (Dev Mode)";
     genericName = "Web Browser";
     comment = "Brave Browser with Remote Debugging";
-    exec = "brave --remote-debugging-port=9222 --user-data-dir=${config.home.homeDirectory}/.config/brave-dev %U";
+    exec = "brave --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir=${config.home.homeDirectory}/.config/brave-dev %U";
     terminal = false;
     icon = "brave-browser";
     categories = [ "Network" "WebBrowser" ];
-    mimeType = [
-      "text/html"
-      "text/xml"
-      "application/xhtml+xml"
-      "x-scheme-handler/http"
-      "x-scheme-handler/https"
-    ];
   };
 
   home.file."Pictures/wallpapers" = {

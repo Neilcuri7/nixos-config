@@ -273,11 +273,33 @@
     };
   };
 
+  services.hypridle = {
+    enable = true;
+    settings = {
+      general = {
+        lock_cmd = "pidof swaylock || swaylock";
+        before_sleep_cmd = "loginctl lock-session";
+        after_sleep_cmd = "hyprctl dispatch dpms on";
+      };
+      listener = [
+        {
+          timeout = 300;
+          on-timeout = "loginctl lock-session";
+        }
+        {
+          timeout = 600;
+          on-timeout = "hyprctl dispatch dpms off";
+          on-resume = "hyprctl dispatch dpms on";
+        }
+      ];
+    };
+  };
+
   services.wayvnc = lib.mkIf (osConfig.myPlatform.services.wayvnc.enable or false) {
     enable = true;
-    autoStart = true;
+    autoStart = false;
     settings = {
-      address = "0.0.0.0";
+      address = osConfig.myPlatform.services.wayvnc.bindAddress or "127.0.0.1";
       port = 5900;
     };
   };

@@ -88,7 +88,7 @@ if command -v hyprctl &>/dev/null && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; 
 fi
 
 # 4. Recargar Kitty
-pkill -SIGUSR1 -f '(\.kitty-wrapped|bin/kitty)' 2>/dev/null || pkill -SIGUSR1 -f kitty 2>/dev/null || true
+pkill -SIGUSR1 -f '(\.kitty-wrapped|bin/kitty)' 2>/dev/null || true
 
 # 5. Recargar Waybar
 systemctl --user restart waybar 2>/dev/null || pkill -SIGUSR2 -f waybar 2>/dev/null || true

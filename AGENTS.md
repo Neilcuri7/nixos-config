@@ -18,18 +18,23 @@ This project uses **NixOS Flakes** combined with **Home Manager** in a modular s
 │   ├── haimiya/               # Primary desktop (AMD GPU, /mnt/storage mount)
 │   └── chinatsu/              # Laptop / secondary machine
 ├── modules/shared/            # Shared NixOS system modules
-│   ├── core.nix               # Common base across all hosts (locale, firewall, docker, nix.gc, base stylix)
+│   ├── default.nix            # Aggregator importing all shared modules
+│   ├── core.nix               # Common base across all hosts (locale, firewall, podman, nix.gc, fontconfig)
 │   ├── applications/          # Modular toggles for software suites (myPlatform.applications.*)
-│   ├── environment/           # Hyprland, display manager, and graphical session
-│   ├── hardware/              # Pipewire, bluetooth, and power management
-│   └── services/              # sops-nix, input-remapper
-├── home/rylai/                # User configuration (Home Manager)
-│   ├── default.nix            # Main user definition, session variables, and MIME associations
-│   ├── hyprland/              # Hyprland configuration (keybinds, autostart, appearance, services)
-│   ├── programs/              # User applications (kitty, yazi, micro, rofi, shell, starship, etc.)
-│   ├── scripts/               # Utility scripts (wallpaper, theme-sync, converter, etc.)
-│   ├── theme/                 # SINGLE SOURCE OF TRUTH for themes (Wallust, templates)
-│   └── waybar/                # Waybar configuration and CSS styles
+│   ├── environment/           # Hyprland, display manager (SDDM), and graphical session
+│   ├── hardware/              # Pipewire, bluetooth, and power management (tlp / ppd)
+│   ├── security/              # Kernel sysctl and DNS-over-TLS hardening (hardening.nix)
+│   └── services/              # sops-nix, input-remapper, rustdesk, wayvnc
+├── home/
+│   ├── shared/gemini.nix      # Shared mutable symlinks to /var/lib/gemini-shared
+│   ├── ruri/                  # Minimal CLI user configuration (Home Manager)
+│   └── rylai/                 # Primary user configuration (Home Manager)
+│       ├── default.nix        # Main user definition, session variables, and MIME associations
+│       ├── hyprland/          # Hyprland configuration (keybinds, autostart, appearance, services)
+│       ├── programs/          # User applications (kitty, yazi, micro, rofi, shell, starship, etc.)
+│       ├── scripts/           # Utility scripts (wallpaper, theme-sync, converter, etc.)
+│       ├── theme/             # SINGLE SOURCE OF TRUTH for themes (Wallust, templates)
+│       └── waybar/            # Waybar configuration and CSS styles
 ├── docs/                      # Documentation of system features and architecture
 └── secrets/                   # Secrets encrypted with sops-nix
 ```
@@ -43,12 +48,12 @@ This project uses **NixOS Flakes** combined with **Home Manager** in a modular s
 > The official and sole theme generation engine is **Wallust**. Do not add additional engines (such as Matugen) or duplicate color templates across scripts.
 
 1. **Single Color Templates**:
-   - All application color templates reside in [`home/rylai/theme/wallust/templates/`](file:///home/rylai/Documents/nixos-proyect/mi-config/nixos-config/home/rylai/theme/wallust/templates/).
-   - If color support is added for a new application (e.g., a new terminal or document reader), it must be added as a template in that directory and mapped in [`wallust.toml`](file:///home/rylai/Documents/nixos-proyect/mi-config/nixos-config/home/rylai/theme/wallust/wallust.toml).
+   - All application color templates reside in [`home/rylai/theme/wallust/templates/`](home/rylai/theme/wallust/templates/).
+   - If color support is added for a new application (e.g., a new terminal or document reader), it must be added as a template in that directory and mapped in [`wallust.toml`](home/rylai/theme/wallust/wallust.toml).
 2. **No fixed themes**:
    - The palette always comes from the current wallpaper through Wallust, or from a saved Wallust Studio profile for that image (`~/.local/state/wallust-studio/profiles/<sha256 of the image file>.json`).
 3. **Reloading Visual Components**:
-   - Any script or tool that applies a theme or wallpaper must delegate component reloading and folder icon updates to [`home/rylai/scripts/theme-sync.sh`](file:///home/rylai/Documents/nixos-proyect/mi-config/nixos-config/home/rylai/scripts/theme-sync.sh).
+   - Any script or tool that applies a theme or wallpaper must delegate component reloading and folder icon updates to [`home/rylai/scripts/theme-sync.sh`](home/rylai/scripts/theme-sync.sh).
 4. **Style tokens**:
    - Every surface uses these tokens across the desktop interface.
 
@@ -88,9 +93,9 @@ This project uses **NixOS Flakes** combined with **Home Manager** in a modular s
 2. **Network and Firewall**:
    - Always keep `networking.firewall.enable = true;`. Port exceptions must be strictly limited to what is necessary or bound to trusted interfaces such as `tailscale0`.
 3. **Conscious Design Decisions (User-Accepted Risks)**:
-   - *Autologin*: SDDM is configured with autologin for user `rylai` for user convenience.
-   - *Docker and Device Groups*: The user belongs to the `docker`, `input`, `uinput`, and `ydotool` groups for container workflows and input automation.
-   - *Brave Dev*: The `brave-dev` launcher opens local debugging port 9222.
+   - *Rootless Podman*: `docker` group and `ydotool`/`input`/`uinput` groups were removed from `rylai` in favor of rootless Podman (`dockerCompat = true`) and the privileged `input-remapper` daemon.
+   - *SDDM Login*: Autologin is disabled by default on all hosts (`autoLoginUser = null`).
+   - *Brave Dev*: The `brave-dev` launcher opens local debugging port 9222 bound strictly to `127.0.0.1` with a separate user-data-dir.
    *Do not modify these behaviors unless explicitly requested by the user.*
 
 ---

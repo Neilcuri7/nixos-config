@@ -5,7 +5,7 @@
     enable = lib.mkEnableOption "Sops-nix secret management";
     ageKeyFile = lib.mkOption {
       type = lib.types.str;
-      default = "/home/rylai/.config/sops/age/keys.txt";
+      default = "/var/lib/sops-nix/key.txt";
       description = "Path to the age key file used for decryption";
     };
   };

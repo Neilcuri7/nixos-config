@@ -131,21 +131,24 @@ fi
 
 progress_line=""
 if [[ "${len_us:-}" =~ ^[0-9]+$ && "$len_us" -gt 0 ]]; then
-    pos_s=$(( ${pos_us:-0} / 1000000 ))
+    [[ "${pos_us:-}" =~ ^[0-9]+$ ]] || pos_us=0
+    pos_s=$(( pos_us / 1000000 ))
     len_s=$(( len_us / 1000000 ))
-    (( pos_s > len_s )) && pos_s=$len_s
+    if (( len_s > 0 )); then
+        (( pos_s > len_s )) && pos_s=$len_s
 
-    bar_width=12
-    filled=$(( (pos_s * bar_width) / len_s ))
-    (( filled >= bar_width )) && filled=$(( bar_width - 1 ))
-    empty=$(( bar_width - 1 - filled ))
+        bar_width=12
+        filled=$(( (pos_s * bar_width) / len_s ))
+        (( filled >= bar_width )) && filled=$(( bar_width - 1 ))
+        empty=$(( bar_width - 1 - filled ))
 
-    bar=""
-    for (( i = 0; i < filled; i++ )); do bar+="━"; done
-    bar+="●"
-    for (( i = 0; i < empty; i++ )); do bar+="─"; done
+        bar=""
+        for (( i = 0; i < filled; i++ )); do bar+="━"; done
+        bar+="●"
+        for (( i = 0; i < empty; i++ )); do bar+="─"; done
 
-    progress_line="${bar}  $(format_time "$pos_s") / $(format_time "$len_s")"
+        progress_line="${bar}  $(format_time "$pos_s") / $(format_time "$len_s")"
+    fi
 fi
 
 tooltip="${tip_icon}  <b>${full_title}</b>"

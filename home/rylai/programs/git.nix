@@ -14,7 +14,6 @@
       };
       init.defaultBranch = "main";
       pull.rebase = true;
-      commit.gpgsign = true;
       gpg.format = "ssh";
       credential."https://github.com".helper = "!${pkgs.gh}/bin/gh auth git-credential";
       credential."https://gist.github.com".helper = "!${pkgs.gh}/bin/gh auth git-credential";

@@ -23,7 +23,7 @@ KEYBINDINGS="󰌌 ─── [ APLICACIONES Y LANZADORES ] ───
 󰤼 Super + Shift + I         : Alternar split horizontal/vertical
 
 󰁔 ─── [ NAVEGACIÓN Y FOCO ] ───
-󰁔 Super + Flechas / J,K,L   : Mover foco entre ventanas
+󰁔 Super + Flechas / H,J,K,L : Mover foco entre ventanas
 󰁔 Super + Shift + Flechas/HJKL: Mover ventana activa
 󰍽 Super + Mouse Clic Izq    : Mover ventana libremente
 󰍽 Super + Mouse Clic Der    : Redimensionar ventana libremente
@@ -44,13 +44,13 @@ KEYBINDINGS="󰌌 ─── [ APLICACIONES Y LANZADORES ] ───
 󰊴 Super + Shift + G         : Activar/Desactivar Gamemode
 󰌾 Super + Shift + L         : Bloquear pantalla (Swaylock)
 󰐥 Super + Shift + X         : Menú de apagado (Wlogout)
-󰞋 Super + H                 : Mostrar este menú de ayuda"
+󰞋 Super + F1                : Mostrar este menú de ayuda"
 
 if command -v rofi >/dev/null 2>&1; then
     echo "$KEYBINDINGS" | rofi -dmenu \
         -p "󰌽 Atajos de Teclado" \
         -theme "$ROFI_CONFIG" \
-        -theme-str 'window { width: 56%; height: 82%; } listview { scrollbar: true; } element { padding: 3px 10px; } element-text { font: "JetBrainsMono Nerd Font 10"; } prompt { font: "JetBrainsMono Nerd Font 10.5"; } entry { font: "JetBrainsMono Nerd Font 10.5"; }'
+        -theme-str 'window { width: 56%; height: 82%; } listview { scrollbar: true; } element { padding: 3px 10px; } element-text { font: "JetBrainsMono Nerd Font 10"; } prompt { font: "JetBrainsMono Nerd Font 10.5"; } entry { font: "JetBrainsMono Nerd Font 10.5"; }' || true
 else
     echo "$KEYBINDINGS"
 fi

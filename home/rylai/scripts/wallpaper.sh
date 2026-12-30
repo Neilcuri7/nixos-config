@@ -35,7 +35,7 @@ ensure_daemon() {
 }
 
 acquire_lock() {
-    exec 9>"${XDG_RUNTIME_DIR:-/tmp}/wallpaper.lock"
+    exec 9>"${XDG_RUNTIME_DIR:-$WALLPAPER_STATE_DIR}/wallpaper.lock"
     if ! flock -w 15 9; then
         notify-send "Wallpapers" "Otro cambio de fondo sigue en curso"
         return 1

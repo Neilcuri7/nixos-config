@@ -5,7 +5,7 @@
     enable = lib.mkEnableOption "Hyprland Wayland Compositor";
     autoLoginUser = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
-      default = "rylai";
+      default = null;
       description = "User to auto-login, or null to disable";
     };
   };
@@ -26,17 +26,14 @@
         thunar-volman
       ];
     };
-    services.gvfs.enable = true; # Para automontaje y papelera
     services.tumbler.enable = true; # Para miniatura de imágenes
 
     environment.systemPackages = with pkgs; [
       awww
       libnotify
       imagemagick
-      jq
       pavucontrol
       hypridle
-      swayidle
       hyprpicker
       grim
       slurp
@@ -55,7 +52,7 @@
       shared-mime-info
       desktop-file-utils
       xfce4-exo
-      gh
+      sddm-astronaut
     ];
 
     programs.dconf.enable = true;
@@ -69,7 +66,16 @@
     services.displayManager.defaultSession = "hyprland";
     services.displayManager.sddm = {
       enable = true;
+      package = pkgs.kdePackages.sddm;
       wayland.enable = true;
+      theme = "sddm-astronaut-theme";
+      extraPackages = with pkgs; [
+        sddm-astronaut
+        kdePackages.qtsvg
+        kdePackages.qtmultimedia
+        kdePackages.qtvirtualkeyboard
+        kdePackages.qt5compat
+      ];
     };
     services.displayManager.autoLogin = lib.mkIf (config.myPlatform.environment.hyprland.autoLoginUser != null) {
       enable = true;
