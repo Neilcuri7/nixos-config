@@ -66,11 +66,12 @@ in
       MOZ_ENABLE_WAYLAND = "1";
     };
 
+    services.xserver.enable = true;
     services.displayManager.defaultSession = "hyprland";
     services.displayManager.sddm = {
       enable = true;
       package = pkgs.kdePackages.sddm;
-      wayland.enable = true;
+      wayland.enable = false;
       theme = "minimal-left";
       extraPackages = [ sddmTheme ];
     };
