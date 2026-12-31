@@ -35,38 +35,26 @@
       {
         label = "shutdown";
         action = "systemctl poweroff";
-        text = "Shutdown";
+        text = "Apagar";
         keybind = "s";
       }
       {
         label = "reboot";
         action = "systemctl reboot";
-        text = "Reboot";
+        text = "Reiniciar";
         keybind = "r";
       }
       {
         label = "logout";
         action = "loginctl terminate-session \"$XDG_SESSION_ID\" || hyprctl dispatch exit";
-        text = "Exit";
+        text = "Cambiar usuario";
         keybind = "e";
       }
       {
         label = "suspend";
         action = "systemctl suspend";
-        text = "Suspend";
+        text = "Suspender";
         keybind = "u";
-      }
-      {
-        label = "lock";
-        action = "swaylock";
-        text = "Lock";
-        keybind = "l";
-      }
-      {
-        label = "hibernate";
-        action = "systemctl hibernate";
-        text = "Hibernate";
-        keybind = "h";
       }
     ];
   };
