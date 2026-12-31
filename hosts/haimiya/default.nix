@@ -27,14 +27,11 @@
   };
   hardware.enableRedistributableFirmware = true;
 
-  # Permisos de almacenamiento local, cuarentena, usuario aislado hina y proyecto compartido con ruri
+  # Permisos de almacenamiento local, cuarentena y proyecto compartido con ruri
   systemd.tmpfiles.rules = [
     "d /mnt/storage 0750 rylai users -"
-    "a+ /mnt/storage - - - - u:hina:--x"
     "d /mnt/storage/quarantine 0750 rylai users -"
     "d /mnt/storage/bottles-sandbox 0750 rylai users -"
-    "d /mnt/storage/hina 0700 hina hina -"
-    "d /mnt/storage/hina-inbox 0750 rylai hina -"
     "d /mnt/storage/vms 0750 rylai users -"
 
     # Directorio compartido de configuración de Gemini (solo lectura para ruri / shared-dev)
@@ -75,19 +72,8 @@
   };
 
   users.groups.shared-dev = {};
-  users.groups.hina = {};
 
   users.users.rylai.extraGroups = [ "shared-dev" ];
-
-  # Usuario aislado sin privilegios para juegos y software no confiable
-  users.users.hina = {
-    isNormalUser = true;
-    group = "hina";
-    shell = pkgs.zsh;
-    extraGroups = [ "video" "render" "audio" ];
-  };
-
-  home-manager.users.hina = import ../../home/hina;
 
   # Usuario minimalista CLI (sin wheel ni apps de escritorio)
   users.users.ruri = {

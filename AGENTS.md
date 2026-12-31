@@ -27,7 +27,6 @@ This project uses **NixOS Flakes** combined with **Home Manager** in a modular s
 │   └── services/              # sops-nix, input-remapper, rustdesk, triage-vm, wayvnc
 ├── home/
 │   ├── shared/gemini.nix      # Shared mutable symlinks to /var/lib/gemini-shared
-│   ├── hina/                  # Isolated zero-privilege gaming/untrusted user (Home Manager)
 │   ├── ruri/                  # Minimal CLI user configuration (Home Manager)
 │   └── rylai/                 # Primary user configuration (Home Manager)
 │       ├── default.nix        # Main user definition, session variables, and MIME associations
