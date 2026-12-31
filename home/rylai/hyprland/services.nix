@@ -47,7 +47,7 @@
       }
       {
         label = "logout";
-        action = "loginctl terminate-session \"$XDG_SESSION_ID\" || hyprctl dispatch exit";
+        action = "${pkgs.systemd}/bin/loginctl terminate-user \"$(${pkgs.coreutils}/bin/id -un)\"";
         text = "Logout";
         keybind = "e";
       }
