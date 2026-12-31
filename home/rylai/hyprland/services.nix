@@ -34,37 +34,37 @@
     layout = [
       {
         label = "shutdown";
-        action = "sleep 1; systemctl poweroff";
+        action = "systemctl poweroff";
         text = "Shutdown";
         keybind = "s";
       }
       {
         label = "reboot";
-        action = "sleep 1; systemctl reboot";
+        action = "systemctl reboot";
         text = "Reboot";
         keybind = "r";
       }
       {
         label = "logout";
-        action = "sleep 1; hyprctl dispatch exit";
+        action = "loginctl terminate-session \"$XDG_SESSION_ID\" || hyprctl dispatch exit";
         text = "Exit";
         keybind = "e";
       }
       {
         label = "suspend";
-        action = "sleep 1; systemctl suspend";
+        action = "systemctl suspend";
         text = "Suspend";
         keybind = "u";
       }
       {
         label = "lock";
-        action = "sleep 1; swaylock";
+        action = "swaylock";
         text = "Lock";
         keybind = "l";
       }
       {
         label = "hibernate";
-        action = "sleep 1; systemctl hibernate";
+        action = "systemctl hibernate";
         text = "Hibernate";
         keybind = "h";
       }
