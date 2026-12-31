@@ -19,8 +19,9 @@
       button {
         color: @foreground;
         background-color: alpha(@surface, 0.6);
-        border: 2px solid alpha(@outline, 0.4);
+        border: 1px solid alpha(@outline, 0.4);
         border-radius: 0;
+        min-width: 180px;
         margin: 12px;
         transition: all 0.2s ease-in-out;
       }
@@ -35,25 +36,25 @@
       {
         label = "shutdown";
         action = "systemctl poweroff";
-        text = "Apagar";
+        text = "Poweroff";
         keybind = "s";
       }
       {
         label = "reboot";
         action = "systemctl reboot";
-        text = "Reiniciar";
+        text = "Reboot";
         keybind = "r";
       }
       {
         label = "logout";
         action = "loginctl terminate-session \"$XDG_SESSION_ID\" || hyprctl dispatch exit";
-        text = "Cambiar usuario";
+        text = "Logout";
         keybind = "e";
       }
       {
         label = "suspend";
         action = "systemctl suspend";
-        text = "Suspender";
+        text = "Suspend";
         keybind = "u";
       }
     ];
