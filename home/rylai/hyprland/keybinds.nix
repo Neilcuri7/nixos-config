@@ -46,7 +46,7 @@ in
       (mkBind "${modifier} + SHIFT + C" "hl.dsp.exec_cmd(${lib.strings.escapeNixString "${config.home.homeDirectory}/scripts/wallust-studio.sh"})")
       (mkBind "${modifier} + SHIFT + Return" "hl.dsp.exec_cmd(menu)")
       (mkBind "${modifier} + SHIFT + F" "hl.dsp.window.float({ action = \"toggle\" })")
-      (mkBind "${modifier} + SHIFT + L" "hl.dsp.exec_cmd(\"swaylock\")")
+      (mkBind "${modifier} + ALT + L" "hl.dsp.exec_cmd(\"swaylock\")")
       (mkBind "${modifier} + SHIFT + X" "hl.dsp.exec_cmd(\"wlogout\")")
       (mkBind "${modifier} + SHIFT + O" "hl.dsp.exec_cmd(\"hyprpicker -a -f hex\")")
       (mkBind "${modifier} + SHIFT + G" "hl.dsp.exec_cmd(${lib.strings.escapeNixString "${config.home.homeDirectory}/scripts/gamemode.sh"})")

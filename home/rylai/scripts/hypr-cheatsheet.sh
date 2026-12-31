@@ -42,7 +42,7 @@ KEYBINDINGS="󰌌 ─── [ APLICACIONES Y LANZADORES ] ───
 󰄄 Super + =                 : Captura de pantalla completa (Grim + Swappy)
 󰈊 Super + Shift + O         : Selector de color (Hyprpicker)
 󰊴 Super + Shift + G         : Activar/Desactivar Gamemode
-󰌾 Super + Shift + L         : Bloquear pantalla (Swaylock)
+󰌾 Super + Alt + L           : Bloquear pantalla (Swaylock)
 󰐥 Super + Shift + X         : Menú de apagado (Wlogout)
 󰞋 Super + F1                : Mostrar este menú de ayuda"
 

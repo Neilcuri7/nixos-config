@@ -18,6 +18,9 @@
     settings = {
       "$mod" = "SUPER";
       monitor = ",preferred,auto,1";
+      exec-once = [
+        "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE"
+      ];
       bind = [
         "$mod, Return, exec, kitty"
         "$mod SHIFT, Return, exec, rofi -show drun -show-icons"

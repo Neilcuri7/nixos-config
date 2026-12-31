@@ -36,7 +36,6 @@ in
       libnotify
       imagemagick
       pavucontrol
-      hypridle
       hyprpicker
       grim
       slurp
@@ -66,7 +65,11 @@ in
       MOZ_ENABLE_WAYLAND = "1";
     };
 
-    services.xserver.enable = true;
+    services.xserver = {
+      enable = true;
+      desktopManager.xterm.enable = false;
+      excludePackages = [ pkgs.xterm ];
+    };
     services.displayManager.defaultSession = "hyprland";
     services.displayManager.sddm = {
       enable = true;
@@ -74,6 +77,7 @@ in
       wayland.enable = false;
       theme = "minimal-left";
       extraPackages = [ sddmTheme ];
+      settings.General.GreeterEnvironment = "QML_XHR_ALLOW_FILE_READ=1";
     };
 
     systemd.tmpfiles.rules = [

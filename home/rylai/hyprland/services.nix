@@ -46,7 +46,7 @@
       }
       {
         label = "logout";
-        action = "sleep 1; hyprctl dispatch 'hl.dsp.exit()'";
+        action = "sleep 1; hyprctl dispatch exit";
         text = "Exit";
         keybind = "e";
       }
@@ -73,6 +73,7 @@
 
   programs.swaylock = {
     enable = true;
+    package = pkgs.swaylock-effects;
     settings = {
       daemonize = true;
       show-failed-attempts = true;
@@ -82,6 +83,28 @@
       indicator-thickness = 7;
       grace = 0;
       fade-in = 0;
+      font = "JetBrainsMono Nerd Font";
+      image = "/var/lib/sddm-sync/wallpaper";
+      scaling = "fill";
+      effect-blur = "7x5";
+      effect-vignette = "0.5:0.5";
+      color = "1e1e2e";
+      ring-color = "89b4fa";
+      inside-color = "1e1e2ecc";
+      text-color = "cdd6f4";
+      key-hl-color = "a6e3a1";
+      bs-hl-color = "f38ba8";
+      ring-ver-color = "89b4fa";
+      inside-ver-color = "1e1e2ecc";
+      text-ver-color = "cdd6f4";
+      ring-wrong-color = "f38ba8";
+      inside-wrong-color = "1e1e2ecc";
+      text-wrong-color = "f38ba8";
+      ring-clear-color = "f9e2af";
+      inside-clear-color = "1e1e2ecc";
+      text-clear-color = "cdd6f4";
+      line-color = "00000000";
+      separator-color = "00000000";
     };
   };
 
@@ -277,9 +300,10 @@
     enable = true;
     settings = {
       general = {
-        lock_cmd = "pidof swaylock || swaylock";
+        lock_cmd = "${pkgs.procps}/bin/pidof swaylock || ${config.programs.swaylock.package}/bin/swaylock";
         before_sleep_cmd = "loginctl lock-session";
-        after_sleep_cmd = "hyprctl dispatch dpms on";
+        after_sleep_cmd = "${pkgs.hyprland}/bin/hyprctl dispatch dpms on";
+        inhibit_sleep = 3;
       };
       listener = [
         {
@@ -288,8 +312,8 @@
         }
         {
           timeout = 600;
-          on-timeout = "hyprctl dispatch dpms off";
-          on-resume = "hyprctl dispatch dpms on";
+          on-timeout = "${pkgs.hyprland}/bin/hyprctl dispatch dpms off";
+          on-resume = "${pkgs.hyprland}/bin/hyprctl dispatch dpms on";
         }
       ];
     };
