@@ -41,7 +41,9 @@ let
     name = "triage-file";
     runtimeInputs = with pkgs; [
       coreutils
+      findutils
       file
+      binutils
       exiftool
       p7zip
       unrar
@@ -49,24 +51,92 @@ let
       gawk
     ];
     text = ''
-      if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-        echo "Uso: triage-file <archivo>" >&2
+      if [ "$#" -ne 1 ] || { [ ! -f "$1" ] && [ ! -d "$1" ]; }; then
+        echo "Uso: triage-file <archivo|carpeta>" >&2
         exit 1
       fi
 
       target="$1"
+      vt_max_bytes=681574400 # 650 MiB (límite de VirusTotal)
+
+      if [ -d "$target" ]; then
+        echo "=== TRIAGE DE CARPETA (ejecutables/scripts, maxdepth 3, solo lectura) ==="
+        echo "Carpeta : $target"
+        echo ""
+        found=0
+        while IFS= read -r -d "" f; do
+          found=$((found + 1))
+          sz_bytes="$(stat -c%s "$f")"
+          sz_human="$(du -h "$f" | awk '{print $1}')"
+          ftype="$(file -b "$f")"
+          echo "[$found] $f ($sz_human)"
+          echo "    Tipo   : $ftype"
+          if [ "$sz_bytes" -le "$vt_max_bytes" ]; then
+            h="$(sha256sum "$f" | awk '{print $1}')"
+            echo "    SHA256 : $h"
+            echo "    VT     : https://www.virustotal.com/gui/file/$h"
+          else
+            echo "    SHA256 : (omitido: > 650 MB, excede el límite de VirusTotal)"
+          fi
+        done < <(find "$target" -maxdepth 3 -type f \( \
+          -iname '*.exe' -o -iname '*.msi' -o -iname '*.bat' -o -iname '*.cmd' \
+          -o -iname '*.ps1' -o -iname '*.vbs' -o -iname '*.scr' -o -iname '*.lnk' \
+          -o -iname '*.sh' \) -print0 | head -z -n 15)
+
+        if [ "$found" -eq 0 ]; then
+          echo "No se encontraron ejecutables ni scripts (hasta maxdepth 3)."
+        fi
+        echo ""
+        echo "Tip: ejecuta 'triage-file <ruta-del-.exe>' para ver metadatos e indicadores internos."
+        exit 0
+      fi
+
       lower="''${target,,}"
-      hash="$(sha256sum "$target" | awk '{print $1}')"
+      base="$(basename "$target")"
+      base_lower="''${base,,}"
+      size_bytes="$(stat -c%s "$target")"
+      size_human="$(du -h "$target" | awk '{print $1}')"
+      file_type="$(file -b "$target")"
 
       echo "=== TRIAGE ESTÁTICO (solo lectura, sin red, sin ejecutar) ==="
       echo "Archivo : $target"
-      echo "Tamaño  : $(du -h "$target" | awk '{print $1}')"
-      echo "Tipo    : $(file -b "$target")"
-      echo "SHA-256 : $hash"
-      echo "VT Link : https://www.virustotal.com/gui/file/$hash"
+      echo "Tamaño  : $size_human"
+      echo "Tipo    : $file_type"
+
+      if [ "$size_bytes" -le "$vt_max_bytes" ]; then
+        hash="$(sha256sum "$target" | awk '{print $1}')"
+        echo "SHA-256 : $hash"
+        echo "VT Link : https://www.virustotal.com/gui/file/$hash"
+      else
+        echo "SHA-256 : (omitido: > 650 MB — VirusTotal no acepta archivos tan grandes; extrae y analiza los .exe)"
+      fi
+
+      # Detección de doble extensión y discrepancia tipo/extensión
+      if printf '%s\n' "$base_lower" | grep -qE '\.(pdf|txt|doc|docx|jpg|jpeg|png|mp4|mp3|zip|rar)\.(exe|scr|bat|cmd|ps1|vbs|js|hta|lnk|msi)$'; then
+        echo ""
+        echo "[ALERTA ALTA] Doble extensión sospechosa detectada: $base"
+      fi
+
+      if printf '%s\n' "$base_lower" | grep -qE '\.(pdf|txt|doc|docx|jpg|jpeg|png|mp4|mp3)$' \
+        && printf '%s\n' "$file_type" | grep -qiE 'PE32|ELF|MS-DOS executable|shell script|PowerShell'; then
+        echo ""
+        echo "[ALERTA ALTA] La extensión no coincide con el tipo real (ejecutable/script disfrazado)."
+      fi
+
       echo ""
       echo "--- Metadatos (exiftool) ---"
       exiftool "$target" 2>/dev/null | head -n 35 || true
+
+      # Indicadores rápidos en ejecutables/scripts pequeños (< 20 MB)
+      if [ "$size_bytes" -le 20971520 ] \
+        && printf '%s\n' "$file_type" | grep -qiE 'PE32|ELF|script|text|MS-DOS'; then
+        hits="$(strings -n 6 "$target" 2>/dev/null | grep -iE 'Login Data|\\tdata|powershell[^[:cntrl:]]*-enc|Invoke-Expression|Invoke-WebRequest|FromBase64String|cmd\.exe /c' | head -n 10 || true)"
+        if [ -n "$hits" ]; then
+          echo ""
+          echo "--- Indicadores sospechosos (strings) ---"
+          printf '%s\n' "$hits"
+        fi
+      fi
 
       case "$lower" in
         *.zip|*.7z|*.rar|*.tar|*.tar.gz|*.tgz|*.tar.xz|*.tar.bz2|*.iso|*.cab)
@@ -96,7 +166,7 @@ let
       echo ""
       echo "Recordatorio: un reporte estático limpio NO garantiza que sea seguro."
       echo "Detona instaladores dudosos en la VM offline (virt-manager qemu:///session, sin red)"
-      echo "o ejecuta juegos verificados en Bottles sin red bajo el usuario aislado hina."
+      echo "y juega en Bottles sin red (!network) y sin unidad Z:."
     '';
   };
 in
