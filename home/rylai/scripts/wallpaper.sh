@@ -63,7 +63,7 @@ set_wallpaper() {
 
     awww img "$full_path" --transition-type fade --transition-duration 0.6 --transition-fps 30
 
-    mkdir -p "$HOME/.config/waybar" "$HOME/.config/kitty" "$HOME/.config/hypr" "$HOME/.config/swaync" "$HOME/.config/rofi" "$HOME/.config/wlogout" "$HOME/.config/micro/colorschemes" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" "$HOME/.config/yazi" "$HOME/.local/state/wallust"
+    mkdir -p "$HOME/.config/waybar" "$HOME/.config/kitty" "$HOME/.config/hypr" "$HOME/.config/swaync" "$HOME/.config/swaylock" "$HOME/.config/rofi" "$HOME/.config/wlogout" "$HOME/.config/micro/colorschemes" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" "$HOME/.config/yazi" "$HOME/.local/state/wallust"
 
     local studio_profiles_dir="$HOME/.local/state/wallust-studio/profiles"
     local profile_applied=false

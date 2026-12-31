@@ -74,39 +74,59 @@
   programs.swaylock = {
     enable = true;
     package = pkgs.swaylock-effects;
-    settings = {
-      daemonize = true;
-      show-failed-attempts = true;
-      clock = true;
-      indicator = true;
-      indicator-radius = 100;
-      indicator-thickness = 7;
-      grace = 0;
-      fade-in = 0;
-      font = "JetBrainsMono Nerd Font";
-      image = "/var/lib/sddm-sync/wallpaper";
-      scaling = "fill";
-      effect-blur = "7x5";
-      effect-vignette = "0.5:0.5";
-      color = "1e1e2e";
-      ring-color = "89b4fa";
-      inside-color = "1e1e2ecc";
-      text-color = "cdd6f4";
-      key-hl-color = "a6e3a1";
-      bs-hl-color = "f38ba8";
-      ring-ver-color = "89b4fa";
-      inside-ver-color = "1e1e2ecc";
-      text-ver-color = "cdd6f4";
-      ring-wrong-color = "f38ba8";
-      inside-wrong-color = "1e1e2ecc";
-      text-wrong-color = "f38ba8";
-      ring-clear-color = "f9e2af";
-      inside-clear-color = "1e1e2ecc";
-      text-clear-color = "cdd6f4";
-      line-color = "00000000";
-      separator-color = "00000000";
-    };
   };
+
+  home.activation.createSwaylockConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD mkdir -p "$HOME/.config/swaylock"
+    if [ ! -f "$HOME/.config/swaylock/config" ] || [ -L "$HOME/.config/swaylock/config" ]; then
+      if [ -z "''${DRY_RUN:-}" ]; then
+        rm -f "$HOME/.config/swaylock/config"
+        cat << 'EOF' > "$HOME/.config/swaylock/config"
+daemonize
+show-failed-attempts
+clock
+indicator
+indicator-radius=128
+indicator-thickness=5
+grace=0
+fade-in=0.2
+timestr=%H:%M
+datestr=%a, %d %b
+font=JetBrainsMono Nerd Font
+font-size=32
+image=/var/lib/sddm-sync/wallpaper
+scaling=fill
+effect-blur=12x6
+effect-vignette=0.6:0.7
+color=1e1e2e
+inside-color=1e1e2ed9
+inside-clear-color=1e1e2ed9
+inside-ver-color=1e1e2ed9
+inside-wrong-color=1e1e2ed9
+ring-color=89b4fa59
+ring-clear-color=f9e2afff
+ring-ver-color=89b4faff
+ring-wrong-color=f38ba8ff
+key-hl-color=89b4faff
+bs-hl-color=f38ba8ff
+text-color=cdd6f4ff
+text-clear-color=cdd6f4ff
+text-ver-color=89b4faff
+text-wrong-color=f38ba8ff
+line-color=00000000
+line-clear-color=00000000
+line-ver-color=00000000
+line-wrong-color=00000000
+separator-color=00000000
+layout-bg-color=00000000
+layout-border-color=00000000
+layout-text-color=cdd6f4a6
+EOF
+      else
+        echo "Would create $HOME/.config/swaylock/config"
+      fi
+    fi
+  '';
 
   services.swaync = {
     enable = true;

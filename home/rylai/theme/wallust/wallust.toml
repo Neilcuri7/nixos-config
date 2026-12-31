@@ -17,3 +17,4 @@ gtk3 = { template = "gtk-colors.css", target = "~/.config/gtk-3.0/gtk.css" }
 gtk4 = { template = "gtk-colors.css", target = "~/.config/gtk-4.0/gtk.css" }
 yazi = { template = "yazi-theme.toml", target = "~/.config/yazi/theme.toml" }
 sddm = { template = "sddm-colors.json", target = "~/.local/state/wallust/sddm-colors.json" }
+swaylock = { template = "swaylock-config", target = "~/.config/swaylock/config" }

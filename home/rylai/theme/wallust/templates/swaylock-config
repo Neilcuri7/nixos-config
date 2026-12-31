@@ -1,0 +1,39 @@
+daemonize
+show-failed-attempts
+clock
+indicator
+indicator-radius=128
+indicator-thickness=5
+grace=0
+fade-in=0.2
+timestr=%H:%M
+datestr=%a, %d %b
+font=JetBrainsMono Nerd Font
+font-size=32
+image=/var/lib/sddm-sync/wallpaper
+scaling=fill
+effect-blur=12x6
+effect-vignette=0.6:0.7
+color={{background | strip}}
+inside-color={{background | strip}}d9
+inside-clear-color={{background | strip}}d9
+inside-ver-color={{background | strip}}d9
+inside-wrong-color={{background | strip}}d9
+ring-color={{color4 | strip}}59
+ring-clear-color={{color3 | strip}}ff
+ring-ver-color={{color12 | strip}}ff
+ring-wrong-color={{color1 | strip}}ff
+key-hl-color={{color12 | strip}}ff
+bs-hl-color={{color1 | strip}}ff
+text-color={{foreground | strip}}ff
+text-clear-color={{foreground | strip}}ff
+text-ver-color={{color12 | strip}}ff
+text-wrong-color={{color1 | strip}}ff
+line-color=00000000
+line-clear-color=00000000
+line-ver-color=00000000
+line-wrong-color=00000000
+separator-color=00000000
+layout-bg-color=00000000
+layout-border-color=00000000
+layout-text-color={{foreground | strip}}a6
